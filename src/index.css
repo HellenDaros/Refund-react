@@ -22,3 +22,18 @@ select {
   background-position: right 0.7rem top 50%;
   background-size: 1.25 rem auto;
 }
+
+/*Representa a barra inteira da scrollbar (o “container” dela)*/
+::-webkit-scrollbar {
+  width: 0.4rem;
+}
+
+/*Representa a parte que você arrasta (o “polegar” ou thumb)*/
+::-webkit-scrollbar-thumb {
+  background-color: #e4ece9;
+}
+
+/*Representa o trilho/fundo da barra*/
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}

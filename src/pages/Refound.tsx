@@ -4,7 +4,8 @@ import { Upload } from "../components/Upload";
 import { Button } from "../components/Button";
 import { CATEGORIES, CATEGORIES_KEYS } from "../utils/categories";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
+import fileSvg from "../assets/file.svg";
 
 export function Refound() {
   const [name, setName] = useState("");
@@ -14,9 +15,13 @@ export function Refound() {
   const [filename, setFilename] = useState<File | null>(null);
 
   const navigate = useNavigate();
+  const params = useParams<{ id: string }>();
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (params.id) {
+      return navigate(-1);
+    }
     console.log(name, amount, category, filename);
     navigate("/confirm", { state: { fromSubmit: true } });
   }
@@ -39,6 +44,7 @@ export function Refound() {
         legend="Nome da solicitação"
         value={name}
         onChange={(e) => setName(e.target.value)}
+        disabled={!!params.id}
       />
       <div className="flex gap-4">
         <Select
@@ -46,6 +52,7 @@ export function Refound() {
           legend="Categoria"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
+          disabled={!!params.id}
         >
           {CATEGORIES_KEYS.map((category) => (
             <option key={category} value={category}>
@@ -58,14 +65,29 @@ export function Refound() {
           required
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
+          disabled={!!params.id}
         />
       </div>
-      <Upload
-        fileName={filename && filename.name}
-        onChange={(e) => e.target.files && setFilename(e.target.files[0])}
-      />
+
+      {params.id ? (
+        <a
+          href="https://app.rocketseat.com.br/login"
+          target="_blank"
+          className="text-sm
+          text-green-100 font-semibold flex items-center justify-center gap-2 my-6 hover:opacity-70 transition ease-linear"
+        >
+          <img src={fileSvg} alt="Ícone de arquivo" />
+          Abrir Comprovante
+        </a>
+      ) : (
+        <Upload
+          fileName={filename && filename.name}
+          onChange={(e) => e.target.files && setFilename(e.target.files[0])}
+        />
+      )}
+
       <Button type="submit" isLoading={isLoading}>
-        Enviar
+        {params.id ? "Voltar" : "Enviar"}
       </Button>
     </form>
   );
