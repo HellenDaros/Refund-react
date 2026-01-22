@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "../components/Input";
 import { Button } from "../components/Button";
 import searchSvg from "../assets/search.svg";
@@ -6,6 +6,8 @@ import { RefundItem, type RefundItemProps } from "../components/RefundItem";
 import { CATEGORIES } from "../utils/categories";
 import { formatCurrency } from "../utils/formatCurrency.ts";
 import { Pagination } from "./Pagination.tsx";
+import { AxiosError } from "axios";
+import { api } from "../services/api";
 
 const REFUND_EXAMPLE = {
   id: "123",
@@ -15,15 +17,29 @@ const REFUND_EXAMPLE = {
   categoryImg: CATEGORIES["transport"].icon,
 };
 
+const PER_PAGE = 5;
+
 export function Dashboard() {
   const [name, setName] = useState("");
   const [page, setPage] = useState(1);
-  const [totalPage, setTotalPage] = useState(10);
+  const [totalPage, setTotalPage] = useState(0);
   const [refunds, setRefunds] = useState<RefundItemProps[]>([REFUND_EXAMPLE]);
 
-  function fetchRefounds(e: React.FormEvent) {
-    e.preventDefault();
-    console.log(name);
+  async function fetchRefunds() {
+    try {
+      const response = await api.get<RefundsPaginationAPIResponse>(
+        `/refunds?name=${name.trim()}&page=${page}&perPage=${PER_PAGE}`,
+      );
+
+      console.log(response.data);
+    } catch (error) {
+      console.log(error);
+
+      if (error instanceof AxiosError) {
+        return alert(error.response?.data.message);
+      }
+      alert("Não foi possível carregar");
+    }
   }
 
   function handlePagination(action: "next" | "previous") {
@@ -38,11 +54,15 @@ export function Dashboard() {
     });
   }
 
+  useEffect(() => {
+    fetchRefunds();
+  }, []);
+
   return (
     <div className="bg-gray-500 p-10 rounded-xl md:min-w-[768px]">
       <h1 className="text-xl text-gray-100 font-bold flex-1">Solicitações</h1>
       <form
-        onSubmit={fetchRefounds}
+        onSubmit={fetchRefunds}
         className="flex flex-1 items-center justify-between pb-6 border-b-[1px] border-b-gray-400 md:flex-row gap-2 mt-6"
       >
         <Input
@@ -58,7 +78,7 @@ export function Dashboard() {
           <RefundItem
             key={item.id}
             data={REFUND_EXAMPLE}
-            href={"/refound/${item.id}"}
+            href={`/refund/${item.id}`}
           />
         ))}
       </div>
