@@ -9,7 +9,7 @@ type AuthContext = {
   remove: () => void;
 };
 
-const LOCAL_STORAGE_KEY = "@refound";
+const LOCAL_STORAGE_KEY = "@refund";
 
 export const AuthContext = createContext({} as AuthContext);
 
@@ -25,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     localStorage.setItem(`${LOCAL_STORAGE_KEY}:token`, data.token);
 
-    api.defaults.headers.common["Authorization"] = `Bearer${data.token}`;
+    api.defaults.headers.common["Authorization"] = `Bearer ${data.token}`;
 
     setSession(data);
   }

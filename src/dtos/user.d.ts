@@ -1,4 +1,4 @@
-type UserApiRole = "employee" | "menager" | "admin";
+type UserApiRole = "employee" | "manager" | "admin";
 
 type UserAPIResponse = {
   token: string;

@@ -23,6 +23,7 @@ export function SignIn() {
       });
 
       const response = await api.post("/sessions", data);
+      console.log(response);
 
       auth.save(response.data);
     } catch (error) {

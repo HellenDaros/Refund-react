@@ -2,7 +2,7 @@ import { BrowserRouter } from "react-router";
 import { Loading } from "../components/Loading.tsx";
 import { AuthRoutes } from "./AuthRoutes.tsx";
 import { EmployeeRoutes } from "./EmployeeRoutes.tsx";
-import { MenagerRoutes } from "./MenagerRoutes.tsx";
+import { ManagerRoutes } from "./ManagerRoutes.tsx";
 import { useAuth } from "../hooks/useAuth.tsx";
 
 export function Routes() {
@@ -12,8 +12,8 @@ export function Routes() {
     switch (session?.user.role) {
       case "employee":
         return <EmployeeRoutes />;
-      case "menager":
-        return <MenagerRoutes />;
+      case "manager":
+        return <ManagerRoutes />;
       default:
         return <AuthRoutes />;
     }

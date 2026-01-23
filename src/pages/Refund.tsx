@@ -3,14 +3,15 @@ import { Select } from "../components/Select";
 import { Upload } from "../components/Upload";
 import { Button } from "../components/Button";
 import { CATEGORIES, CATEGORIES_KEYS } from "../utils/categories";
-import { useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Form, useNavigate, useParams } from "react-router";
 import fileSvg from "../assets/file.svg";
-import { z, ZodError } from "zod";
+import { set, z, ZodError } from "zod";
 import { api } from "../services/api";
 import { AxiosError } from "axios";
+import { formatCurrency } from "../utils/formatCurrency";
 
-const refoundSchema = z.object({
+const refundSchema = z.object({
   name: z
     .string()
     .min(3, { message: "Informe um nome claro para a sua solicitação" }),
@@ -20,12 +21,13 @@ const refoundSchema = z.object({
     .positive({ message: "Informe um valor válido e superior a 0" }),
 });
 
-export function Refound() {
+export function Refund() {
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [file, setFile] = useState<File | null>(null);
+  const [fileURL, setFileURL] = useState<string | null>(null);
 
   const navigate = useNavigate();
   const params = useParams<{ id: string }>();
@@ -49,7 +51,7 @@ export function Refound() {
 
       const response = await api.post("/uploads", fileUploadForm);
 
-      const data = refoundSchema.parse({
+      const data = refundSchema.parse({
         name,
         category,
         amount: amount.replace(",", "."),
@@ -76,6 +78,30 @@ export function Refound() {
       setIsLoading(false);
     }
   }
+
+  async function fetchRefunds(id: string) {
+    try {
+      const { data } = await api.get<RefundAPIResponse>(`/refunds/${id}`);
+      setName(data.name);
+      setCategory(data.category);
+      setAmount(formatCurrency(data.amount));
+      setFileURL(data.filename);
+    } catch (error) {
+      console.log(error);
+
+      if (error instanceof AxiosError) {
+        return alert(error.response?.data.message);
+      }
+      alert("Não foi possível carregar");
+    }
+  }
+
+  useEffect(() => {
+    if (params.id) {
+      fetchRefunds(params.id);
+    }
+  }, [params.id]);
+
   return (
     <form
       onSubmit={onSubmit}
@@ -120,9 +146,9 @@ export function Refound() {
         />
       </div>
 
-      {params.id ? (
+      {params.id && fileURL ? (
         <a
-          href="https://app.rocketseat.com.br/login"
+          href={`http://localhost:3333/uploads/${fileURL}`}
           target="_blank"
           className="text-sm
           text-green-100 font-semibold flex items-center justify-center gap-2 my-6 hover:opacity-70 transition ease-linear"
